@@ -1,0 +1,26 @@
+<div class="attendance-container">
+  <h2>Mark Attendance</h2>
+
+  <div class="employee-card" *ngFor="let employee of employees">
+    <div class="employee-info">
+      <h3>{{ employee.name }}</h3>
+      <p>{{ employee.department }} - {{ employee.role }}</p>
+    </div>
+    
+    <div class="attendance-buttons">
+      <button class="btn-present" (click)="markPresent(employee.id)">
+        Present
+      </button>
+      
+      <button class="btn-absent" (click)="markAbsent(employee.id)">
+        Absent
+      </button>
+    </div>
+
+    <div class="status" *ngIf="attendanceMarked[employee.id]">
+      Status: <strong>{{ attendanceMarked[employee.id] }}</strong>
+    </div>
+  </div>
+
+  <p *ngIf="employees.length === 0" class="no-data">No employees found.</p>
+</div>

@@ -1,0 +1,55 @@
+<div class="leave-request-container">
+  <h2>Submit Leave Request</h2>
+
+  <form #leaveRequestForm="ngForm" (ngSubmit)="onSubmit()">
+    
+    <div class="form-group">
+      <label for="employee">Select Employee:</label>
+      <select 
+        id="employee" 
+        name="employeeId" 
+        [(ngModel)]="leaveForm.employeeId" 
+        required>
+        <option [value]="0">-- Select Employee --</option>
+        <option *ngFor="let employee of employees" [value]="employee.id">
+          {{ employee.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="startDate">From Date:</label>
+      <input 
+        type="date" 
+        id="startDate" 
+        name="startDate" 
+        [(ngModel)]="leaveForm.startDate" 
+        required>
+    </div>
+
+    <div class="form-group">
+      <label for="endDate">To Date:</label>
+      <input 
+        type="date" 
+        id="endDate" 
+        name="endDate" 
+        [(ngModel)]="leaveForm.endDate"
+        [min]="leaveForm.startDate"
+        required>
+    </div>
+
+    <div class="form-group">
+      <label for="reason">Reason:</label>
+      <textarea 
+        id="reason" 
+        name="reason" 
+        [(ngModel)]="leaveForm.reason" 
+        rows="4" 
+        required
+        placeholder="Enter reason for leave...">
+      </textarea>
+    </div>
+
+    <button type="submit" class="btn-submit">Submit Request</button>
+  </form>
+</div>

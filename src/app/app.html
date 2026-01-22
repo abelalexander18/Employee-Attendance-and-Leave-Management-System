@@ -1,0 +1,22 @@
+<div class="app-container">
+  <header class="header">
+    <h1>{{ title }}</h1>
+  </header>
+
+  <nav class="nav-menu">
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/employees" routerLinkActive="active">Employee List</a>
+    <a routerLink="/attendance" routerLinkActive="active">Mark Attendance</a>
+    <a routerLink="/leave-request" routerLinkActive="active">Leave Request</a>
+    <a routerLink="/leave-approval" routerLinkActive="active">Leave Approval</a>
+  </nav>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="footer">
+    <p>Employee Attendance System &copy; 2026</p>
+  </footer>
+</div>
+

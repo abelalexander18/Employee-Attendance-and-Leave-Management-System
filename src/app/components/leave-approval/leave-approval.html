@@ -1,0 +1,30 @@
+<div class="leave-approval-container">
+  <h2>Leave Requests</h2>
+
+  <div class="request-card" *ngFor="let request of leaveRequests">
+    <div class="request-info">
+      <h3>{{ getEmployeeName(request.employeeId) }}</h3>
+      <p><strong>From:</strong> {{ request.startDate | date:'mediumDate' }}</p>
+      <p><strong>To:</strong> {{ request.endDate | date:'mediumDate' }}</p>
+      <p><strong>Reason:</strong> {{ request.reason }}</p>
+      <p class="status" [ngClass]="{
+        'status-pending': request.status === 'Pending',
+        'status-approved': request.status === 'Approved',
+        'status-rejected': request.status === 'Rejected'
+      }">
+        <strong>Status:</strong> {{ request.status }}
+      </p>
+    </div>
+
+    <div class="action-buttons" *ngIf="request.status === 'Pending'">
+      <button class="btn-approve" (click)="approveRequest(request.id)">
+        Approve
+      </button>
+      <button class="btn-reject" (click)="rejectRequest(request.id)">
+        Reject
+      </button>
+    </div>
+  </div>
+
+  <p *ngIf="leaveRequests.length === 0" class="no-data">No leave requests found.</p>
+</div>

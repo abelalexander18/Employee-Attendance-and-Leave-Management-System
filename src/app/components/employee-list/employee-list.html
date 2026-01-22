@@ -1,0 +1,106 @@
+<div class="employee-list-container">
+  <div class="header-section">
+    <h2>Employee List</h2>
+    <button class="btn-add" (click)="toggleAddForm()">
+      {{ showAddForm ? 'Cancel' : '+ Add Employee' }}
+    </button>
+  </div>
+
+  <div class="add-form" *ngIf="showAddForm">
+    <h3>Add New Employee</h3>
+    <form (ngSubmit)="addEmployee()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Enter employee id:</label>
+          <input 
+            type="number" 
+            [(ngModel)]="newEmployee.id" 
+            name="id"
+            placeholder="Enter employee id"
+            min="1">
+        </div>
+        <div class="form-group">
+          <label>Name:</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newEmployee.name" 
+            name="name"
+            placeholder="Enter employee name"
+            required>
+        </div>
+        <div class="form-group">
+          <label>Department:</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newEmployee.department" 
+            name="department"
+            placeholder="e.g., IT, HR, Sales"
+            required>
+        </div>
+        <div class="form-group">
+          <label>Role:</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newEmployee.role" 
+            name="role"
+            placeholder="e.g., Developer, Manager"
+            required>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit">Add Employee</button>
+    </form>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Department</th>
+        <th>Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let employee of employees">
+        <tr>
+          <td>{{ employee.id }}</td>
+          <td>{{ employee.name }}</td>
+          <td>{{ employee.department }}</td>
+          <td>{{ employee.role }}</td>
+          <td>
+            <button class="btn-view" (click)="viewAttendance(employee.id)">
+              {{ selectedEmployeeId === employee.id ? 'Hide Records' : 'View Records' }}
+            </button>
+            <button class="btn-remove" (click)="removeEmployee(employee.id, employee.name)">
+              Remove
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="selectedEmployeeId === employee.id" class="attendance-row">
+          <td colspan="5">
+            <div class="attendance-details">
+              <h4>Attendance Records for {{ employee.name }}</h4>
+              <div *ngIf="attendanceRecords.length > 0" class="records-grid">
+                <div *ngFor="let record of attendanceRecords" class="record-card">
+                  <div class="record-date">{{ record.date | date:'mediumDate' }}</div>
+                  <div class="record-status" [ngClass]="{
+                    'status-present': record.status === 'Present',
+                    'status-absent': record.status === 'Absent'
+                  }">
+                    {{ record.status }}
+                  </div>
+                </div>
+              </div>
+              <p *ngIf="attendanceRecords.length === 0" class="no-records">
+                No attendance records found for this employee.
+              </p>
+            </div>
+          </td>
+        </tr>
+      </ng-container>
+    </tbody>
+  </table>
+
+  <p *ngIf="employees.length === 0" class="no-data">No employees found.</p>
+</div>
