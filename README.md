@@ -32,7 +32,7 @@ This is a **beginner-friendly Angular app** that allows:
 
 ---
 ## 🌐 Live Demo
-[**View Live Demo**](https://employee-attendance-and-leave-manag.vercel.app/employees)
+[**View Live Demo**](https://employee-attendance-and-leave-manag.vercel.app/)
 
 
 ---
