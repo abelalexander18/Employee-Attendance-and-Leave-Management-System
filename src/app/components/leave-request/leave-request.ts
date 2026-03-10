@@ -1,67 +1,91 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Employee } from '../../models/employee.interface';
 import { EmployeeService } from '../../services/employee';
 import { LeaveService } from '../../services/leave';
 
+// Leave request — reactive form with validation for date fields and required fields
 @Component({
   selector: 'app-leave-request',
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatIconModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatSnackBarModule,
+  ],
   templateUrl: './leave-request.html',
   styleUrl: './leave-request.css',
 })
 export class LeaveRequestComponent implements OnInit {
-  
   employees: Employee[] = [];
-
-  leaveForm = {
-    employeeId: 0,
-    startDate: '',
-    endDate: '',
-    reason: ''
-  };
+  leaveForm!: FormGroup;
 
   constructor(
+    private fb: FormBuilder,
     private employeeService: EmployeeService,
-    private leaveService: LeaveService
-  ) { }
+    private leaveService: LeaveService,
+    private snackBar: MatSnackBar
+  ) {}
 
   ngOnInit(): void {
-    this.employees = this.employeeService.getEmployees();
+    // Reactive form with validators
+    this.leaveForm = this.fb.group({
+      employeeId: [null, Validators.required],
+      startDate: [null, Validators.required],
+      endDate: [null, Validators.required],
+      reason: ['', [Validators.required, Validators.minLength(5)]],
+    });
+
+    this.employeeService.getEmployees().subscribe({
+      next: (employees) => (this.employees = employees),
+    });
   }
 
   onSubmit(): void {
-    if (!this.leaveForm.employeeId || !this.leaveForm.startDate || 
-        !this.leaveForm.endDate || !this.leaveForm.reason) {
-      alert('Please fill in all fields!');
+    if (this.leaveForm.invalid) {
+      this.leaveForm.markAllAsTouched();
       return;
     }
 
-    const startDate = new Date(this.leaveForm.startDate);
-    const endDate = new Date(this.leaveForm.endDate);
+    const formValue = this.leaveForm.value;
+    const startDate = new Date(formValue.startDate);
+    const endDate = new Date(formValue.endDate);
 
+    // Date validation: end date must not be before start date
     if (endDate < startDate) {
-      alert('To Date cannot be earlier than From Date! Please select valid dates.');
+      this.snackBar.open('End date cannot be before start date!', 'Close', { duration: 3000 });
       return;
     }
 
     const request = {
-      employeeId: Number(this.leaveForm.employeeId),
-      startDate: startDate,
-      endDate: endDate,
-      reason: this.leaveForm.reason
+      employeeId: Number(formValue.employeeId),
+      startDate: startDate.toISOString().split('T')[0],
+      endDate: endDate.toISOString().split('T')[0],
+      reason: formValue.reason,
     };
 
-    this.leaveService.addLeaveRequest(request);
-    
-    alert('Leave request submitted successfully!');
-
-    this.leaveForm = {
-      employeeId: 0,
-      startDate: '',
-      endDate: '',
-      reason: ''
-    };
+    this.leaveService.applyLeave(request).subscribe({
+      next: () => {
+        this.snackBar.open('Leave request submitted successfully!', 'Close', { duration: 3000 });
+        this.leaveForm.reset();
+      },
+    });
   }
 }

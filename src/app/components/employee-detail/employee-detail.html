@@ -1,0 +1,43 @@
+<div class="detail-container" *ngIf="employee">
+  <!-- Back button -->
+  <a mat-button routerLink="/employees" class="back-link">
+    <mat-icon>arrow_back</mat-icon> Back to Employees
+  </a>
+
+  <!-- Employee info card -->
+  <mat-card class="info-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar class="avatar-icon">person</mat-icon>
+      <mat-card-title>{{ employee.name | titlecase }}</mat-card-title>
+      <mat-card-subtitle>{{ employee.role }} — {{ employee.department }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p><strong>Email:</strong> {{ employee.email }}</p>
+      <p><strong>Employee ID:</strong> {{ employee.id }}</p>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Child route tabs for attendance and leave history -->
+  <nav mat-tab-nav-bar class="detail-tabs">
+    <a mat-tab-link
+       [routerLink]="['attendance']"
+       routerLinkActive #rla1="routerLinkActive"
+       [active]="rla1.isActive">
+      Attendance History
+    </a>
+    <a mat-tab-link
+       [routerLink]="['leave-history']"
+       routerLinkActive #rla2="routerLinkActive"
+       [active]="rla2.isActive">
+      Leave History
+    </a>
+  </nav>
+
+  <div class="child-content">
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+<div *ngIf="!employee" class="loading">
+  <p>Loading employee data...</p>
+</div>

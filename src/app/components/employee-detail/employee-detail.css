@@ -1,0 +1,41 @@
+.detail-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.back-link {
+  margin-bottom: 16px;
+  color: #3949ab;
+}
+
+.info-card {
+  margin-bottom: 24px;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg, #e8eaf6, #fff);
+  border-left: 4px solid #3949ab;
+}
+
+.avatar-icon {
+  font-size: 44px;
+  width: 44px;
+  height: 44px;
+  color: #3949ab;
+}
+
+.detail-tabs {
+  margin-bottom: 16px;
+}
+
+.child-content {
+  min-height: 200px;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.loading {
+  text-align: center;
+  padding: 48px;
+  color: #888;
+}

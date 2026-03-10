@@ -1,30 +1,40 @@
 <div class="leave-approval-container">
-  <h2>Leave Requests</h2>
-
-  <div class="request-card" *ngFor="let request of leaveRequests">
-    <div class="request-info">
-      <h3>{{ getEmployeeName(request.employeeId) }}</h3>
-      <p><strong>From:</strong> {{ request.startDate | date:'mediumDate' }}</p>
-      <p><strong>To:</strong> {{ request.endDate | date:'mediumDate' }}</p>
-      <p><strong>Reason:</strong> {{ request.reason }}</p>
-      <p class="status" [ngClass]="{
-        'status-pending': request.status === 'Pending',
-        'status-approved': request.status === 'Approved',
-        'status-rejected': request.status === 'Rejected'
-      }">
-        <strong>Status:</strong> {{ request.status }}
-      </p>
-    </div>
-
-    <div class="action-buttons" *ngIf="request.status === 'Pending'">
-      <button class="btn-approve" (click)="approveRequest(request.id)">
-        Approve
-      </button>
-      <button class="btn-reject" (click)="rejectRequest(request.id)">
-        Reject
-      </button>
-    </div>
+  <div class="header-section">
+    <h2>Leave Requests</h2>
+    <!-- Filter using custom leave status filter pipe -->
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Filter by Status</mat-label>
+      <mat-select [(ngModel)]="statusFilter">
+        <mat-option value="All">All</mat-option>
+        <mat-option value="Pending">Pending</mat-option>
+        <mat-option value="Approved">Approved</mat-option>
+        <mat-option value="Rejected">Rejected</mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
+
+  <!-- Leave request cards with highlight-pending directive and filter pipe -->
+  <mat-card *ngFor="let request of leaveRequests | leaveStatusFilter:statusFilter"
+            class="request-card"
+            [appHighlightPending]="request.status">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>person</mat-icon>
+      <mat-card-title>{{ getEmployeeName(request.employeeId) | titlecase }}</mat-card-title>
+      <mat-card-subtitle>
+        {{ request.startDate | date:'mediumDate' }} — {{ request.endDate | date:'mediumDate' }}
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p><strong>Reason:</strong> {{ request.reason }}</p>
+      <p><strong>Status:</strong> {{ request.status | uppercase }}</p>
+    </mat-card-content>
+    <mat-card-actions *ngIf="request.status === 'Pending'">
+      <!-- Opens MatDialog for approval confirmation -->
+      <button mat-raised-button color="primary" (click)="openApprovalDialog(request)">
+        <mat-icon>rate_review</mat-icon> Review
+      </button>
+    </mat-card-actions>
+  </mat-card>
 
   <p *ngIf="leaveRequests.length === 0" class="no-data">No leave requests found.</p>
 </div>

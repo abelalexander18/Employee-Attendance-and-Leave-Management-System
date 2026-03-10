@@ -1,0 +1,68 @@
+<div class="profile-container">
+  <h2>My Profile</h2>
+
+  <mat-card class="profile-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar class="profile-avatar">account_circle</mat-icon>
+      <mat-card-title>{{ profile.name | titlecase }}</mat-card-title>
+      <mat-card-subtitle>Role: {{ currentRole | uppercase }}</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Template-driven profile update form -->
+      <form #profileForm="ngForm" (ngSubmit)="profileForm.valid && onSave()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Full Name</mat-label>
+          <input matInput
+                 [(ngModel)]="profile.name"
+                 name="name"
+                 required
+                 minlength="3"
+                 #nameField="ngModel">
+          <mat-error *ngIf="nameField.errors?.['required']">Name is required</mat-error>
+          <mat-error *ngIf="nameField.errors?.['minlength']">Name must be at least 3 characters</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput
+                 [(ngModel)]="profile.email"
+                 name="email"
+                 required
+                 email
+                 #emailField="ngModel">
+          <mat-error *ngIf="emailField.errors?.['required']">Email is required</mat-error>
+          <mat-error *ngIf="emailField.errors?.['email']">Please enter a valid email</mat-error>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="!profileForm.valid">
+          <mat-icon>save</mat-icon> Save Profile
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Role switching section — simulates login as different roles -->
+  <mat-card class="role-card">
+    <mat-card-header>
+      <mat-card-title>Switch Role (Simulated Login)</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Current role: <strong>{{ currentRole | uppercase }}</strong></p>
+      <div class="role-buttons">
+        <button mat-raised-button
+                color="primary"
+                (click)="switchRole('hr')"
+                [disabled]="currentRole === 'hr'">
+          <mat-icon>admin_panel_settings</mat-icon> Login as HR
+        </button>
+        <button mat-raised-button
+                color="accent"
+                (click)="switchRole('employee')"
+                [disabled]="currentRole === 'employee'">
+          <mat-icon>person</mat-icon> Login as Employee
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

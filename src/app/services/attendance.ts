@@ -1,61 +1,48 @@
 import { Injectable } from '@angular/core';
-import { AttendanceRecord } from '../models/attendance-record.interface';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+import { AttendanceRecord } from '../models/attendance.interface';
 
+// Service for managing attendance records via REST API
 @Injectable({
   providedIn: 'root',
 })
 export class AttendanceService {
-  
-  private attendanceRecords: AttendanceRecord[] = [
-    { employeeId: 1, date: new Date('2026-01-20'), status: 'Present' },
-    { employeeId: 2, date: new Date('2026-01-20'), status: 'Present' },
-    { employeeId: 3, date: new Date('2026-01-20'), status: 'Absent' },
-    { employeeId: 4, date: new Date('2026-01-20'), status: 'Present' },
-    { employeeId: 5, date: new Date('2026-01-20'), status: 'Present' },
-  ];
+  private apiUrl = 'http://localhost:3000/attendance';
 
-  constructor() { }
+  constructor(private http: HttpClient) {}
 
-  getAttendanceRecords(): AttendanceRecord[] {
-    return this.attendanceRecords;
+  // GET all attendance records
+  getAttendanceRecords(): Observable<AttendanceRecord[]> {
+    return this.http.get<AttendanceRecord[]>(this.apiUrl);
   }
 
-  getAttendanceByEmployee(employeeId: number): AttendanceRecord[] {
-    return this.attendanceRecords.filter(record => record.employeeId === employeeId);
+  // GET attendance records for a specific employee
+  getAttendanceByEmployee(employeeId: number): Observable<AttendanceRecord[]> {
+    return this.http.get<AttendanceRecord[]>(`${this.apiUrl}?employeeId=${employeeId}`);
   }
 
-  markAttendance(employeeId: number, status: 'Present' | 'Absent'): void {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const existingRecord = this.attendanceRecords.find(
-      record => record.employeeId === employeeId && 
-      this.isSameDate(record.date, today)
-    );
-
-    if (existingRecord) {
-      existingRecord.status = status;
-    } else {
-      this.attendanceRecords.push({
-        employeeId: employeeId,
-        date: today,
-        status: status
-      });
-    }
+  // POST — mark attendance for an employee
+  markAttendance(employeeId: number, status: 'Present' | 'Absent'): Observable<AttendanceRecord> {
+    const today = new Date().toISOString().split('T')[0];
+    const record: Omit<AttendanceRecord, 'id'> = {
+      employeeId,
+      date: today,
+      status,
+    };
+    return this.http.post<AttendanceRecord>(this.apiUrl, record);
   }
 
-  getTodayPresentCount(): number {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
-    return this.attendanceRecords.filter(
-      record => this.isSameDate(record.date, today) && record.status === 'Present'
-    ).length;
+  // PUT — update an existing attendance record
+  updateAttendance(record: AttendanceRecord): Observable<AttendanceRecord> {
+    return this.http.put<AttendanceRecord>(`${this.apiUrl}/${record.id}`, record);
   }
 
-  private isSameDate(date1: Date, date2: Date): boolean {
-    return date1.getDate() === date2.getDate() &&
-           date1.getMonth() === date2.getMonth() &&
-           date1.getFullYear() === date2.getFullYear();
+  // GET count of employees present today
+  getTodayPresentCount(): Observable<number> {
+    const today = new Date().toISOString().split('T')[0];
+    return this.http
+      .get<AttendanceRecord[]>(`${this.apiUrl}?date=${today}&status=Present`)
+      .pipe(map((records) => records.length));
   }
 }

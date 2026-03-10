@@ -1,25 +1,60 @@
 <div class="attendance-container">
   <h2>Mark Attendance</h2>
 
-  <div class="employee-card" *ngFor="let employee of employees">
-    <div class="employee-info">
-      <h3>{{ employee.name }}</h3>
-      <p>{{ employee.department }} - {{ employee.role }}</p>
-    </div>
-    
-    <div class="attendance-buttons">
-      <button class="btn-present" (click)="markPresent(employee.id)">
-        Present
-      </button>
-      
-      <button class="btn-absent" (click)="markAbsent(employee.id)">
-        Absent
-      </button>
-    </div>
+  <!-- Reactive form for marking attendance -->
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>Quick Mark Attendance</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="attendanceForm" (ngSubmit)="onSubmit()" class="attendance-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Select Employee</mat-label>
+          <mat-select formControlName="employeeId">
+            <mat-option *ngFor="let emp of employees" [value]="emp.id">
+              {{ emp.name }} ({{ emp.department }})
+            </mat-option>
+          </mat-select>
+          <mat-error>Please select an employee</mat-error>
+        </mat-form-field>
 
-    <div class="status" *ngIf="attendanceMarked[employee.id]">
-      Status: <strong>{{ attendanceMarked[employee.id] }}</strong>
-    </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="Present">Present</mat-option>
+            <mat-option value="Absent">Absent</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="attendanceForm.invalid">
+          <mat-icon>check</mat-icon> Mark Attendance
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Employee cards with quick-mark buttons -->
+  <div class="employee-cards">
+    <mat-card *ngFor="let employee of employees"
+              class="employee-card"
+              [appHighlightAbsent]="attendanceMarked[employee.id] || ''">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>person</mat-icon>
+        <mat-card-title>{{ employee.name | titlecase }}</mat-card-title>
+        <mat-card-subtitle>{{ employee.department }} — {{ employee.role }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-actions>
+        <button mat-raised-button color="primary" (click)="markAttendance(employee.id, 'Present')">
+          <mat-icon>check_circle</mat-icon> Present
+        </button>
+        <button mat-raised-button color="warn" (click)="markAttendance(employee.id, 'Absent')">
+          <mat-icon>cancel</mat-icon> Absent
+        </button>
+      </mat-card-actions>
+      <mat-card-footer *ngIf="attendanceMarked[employee.id]" class="status-footer">
+        <span class="status-text">Status: <strong>{{ attendanceMarked[employee.id] }}</strong></span>
+      </mat-card-footer>
+    </mat-card>
   </div>
 
   <p *ngIf="employees.length === 0" class="no-data">No employees found.</p>

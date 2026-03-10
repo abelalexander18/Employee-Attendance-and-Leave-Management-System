@@ -1,50 +1,39 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Employee } from '../models/employee.interface';
 
+// Service for managing employee data via REST API (JSON Server)
 @Injectable({
   providedIn: 'root',
 })
 export class EmployeeService {
-  
-  private employees: Employee[] = [
-    { id: 1, name: 'John Doe', department: 'IT', role: 'Developer' },
-    { id: 2, name: 'Jane Smith', department: 'HR', role: 'HR Manager' },
-    { id: 3, name: 'Mike Johnson', department: 'Sales', role: 'Sales Executive' },
-    { id: 4, name: 'Sarah Williams', department: 'IT', role: 'Team Lead' },
-    { id: 5, name: 'David Brown', department: 'Finance', role: 'Accountant' },
-  ];
+  private apiUrl = 'http://localhost:3000/employees';
 
-  private nextId = 6;
+  constructor(private http: HttpClient) {}
 
-  constructor() { }
-
-  getEmployees(): Employee[] {
-    return this.employees;
+  // GET all employees
+  getEmployees(): Observable<Employee[]> {
+    return this.http.get<Employee[]>(this.apiUrl);
   }
 
-  getEmployeeById(id: number): Employee | undefined {
-    return this.employees.find(emp => emp.id === id);
+  // GET single employee by ID
+  getEmployeeById(id: number): Observable<Employee> {
+    return this.http.get<Employee>(`${this.apiUrl}/${id}`);
   }
 
-  getTotalEmployees(): number {
-    return this.employees.length;
+  // POST — add a new employee
+  addEmployee(employee: Omit<Employee, 'id'>): Observable<Employee> {
+    return this.http.post<Employee>(this.apiUrl, employee);
   }
 
-  addEmployee(employee: Omit<Employee, 'id'> & { id?: number | null }): void {
-    const newEmployee: Employee = {
-      id: employee.id && employee.id > 0 ? employee.id : this.nextId++,
-      name: employee.name,
-      department: employee.department,
-      role: employee.role
-    };
-    this.employees.push(newEmployee);
-    
-    if (newEmployee.id >= this.nextId) {
-      this.nextId = newEmployee.id + 1;
-    }
+  // PUT — update an existing employee
+  updateEmployee(employee: Employee): Observable<Employee> {
+    return this.http.put<Employee>(`${this.apiUrl}/${employee.id}`, employee);
   }
 
-  removeEmployee(id: number): void {
-    this.employees = this.employees.filter(emp => emp.id !== id);
+  // DELETE — remove employee by ID
+  deleteEmployee(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

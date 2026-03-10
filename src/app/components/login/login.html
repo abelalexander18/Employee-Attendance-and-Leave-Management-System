@@ -1,0 +1,72 @@
+<div class="login-page">
+  <div class="login-wrapper">
+    <!-- Branding -->
+    <div class="brand-section">
+      <div class="brand-icon-circle">
+        <mat-icon class="brand-logo">business</mat-icon>
+      </div>
+      <h1>Employee Attendance &<br>Leave Management</h1>
+      <p class="brand-tagline">Streamline your workforce management</p>
+    </div>
+
+    <!-- Login Card -->
+    <mat-card class="login-card">
+      <mat-card-content>
+        <h2 class="card-title">Sign In</h2>
+        <p class="card-subtitle">Enter your credentials to continue</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" type="email" placeholder="name&#64;company.com">
+            <mat-icon matPrefix>email</mat-icon>
+            <mat-error *ngIf="loginForm.get('email')?.errors?.['required']">Email is required</mat-error>
+            <mat-error *ngIf="loginForm.get('email')?.errors?.['email']">Enter a valid email</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Password</mat-label>
+            <input matInput formControlName="password"
+                   [type]="hidePassword ? 'password' : 'text'"
+                   placeholder="Enter password">
+            <mat-icon matPrefix>lock</mat-icon>
+            <button mat-icon-button matSuffix type="button"
+                    (click)="hidePassword = !hidePassword">
+              <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="loginForm.get('password')?.errors?.['required']">Password is required</mat-error>
+            <mat-error *ngIf="loginForm.get('password')?.errors?.['minlength']">Min 4 characters</mat-error>
+          </mat-form-field>
+
+          <button mat-flat-button type="submit" class="login-btn full-width">
+            <mat-icon>login</mat-icon> Sign In
+          </button>
+        </form>
+
+        <div class="divider-section">
+          <div class="divider-line"></div>
+          <span class="divider-text">Quick Fill</span>
+          <div class="divider-line"></div>
+        </div>
+
+        <!-- Quick Fill Buttons -->
+        <div class="quick-fill-buttons">
+          <button type="button" class="quick-btn quick-btn-admin" (click)="quickFillAdmin()">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <div class="quick-btn-text">
+              <span class="quick-role">HR Admin</span>
+              <span class="quick-email">jane.smith&#64;company.com / admin123</span>
+            </div>
+          </button>
+          <button type="button" class="quick-btn quick-btn-emp" (click)="quickFillEmployee()">
+            <mat-icon>person</mat-icon>
+            <div class="quick-btn-text">
+              <span class="quick-role">Employee</span>
+              <span class="quick-email">john.doe&#64;company.com / emp123</span>
+            </div>
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
